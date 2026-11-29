@@ -45,8 +45,10 @@ export function linkError(
     return null
 }
 
+/** `host` is one of `hosts` or a subdomain; a trailing dot (FQDN) is ignored. */
 export function hostMatches(host: string, hosts: readonly string[]): boolean {
-    return hosts.some((h) => host === h || host.endsWith(`.${h}`))
+    const bare = host.toLowerCase().replace(/\.$/, '')
+    return hosts.some((h) => bare === h || bare.endsWith(`.${h}`))
 }
 
 /**

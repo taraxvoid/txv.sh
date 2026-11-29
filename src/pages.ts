@@ -72,10 +72,11 @@ export function linksText(links: Readonly<Record<string, string>>): string {
 
 /** `/links` for browsers. */
 export function linksHtml(links: Readonly<Record<string, string>>): string {
+    // Every interpolated value is escaped.
     const items = sortedLinks(links)
         .map(([slug, to]) => {
-            const short = escapeHtml(`https://${HOST}/${slug}`)
-            return `  <li><a href="${short}">${escapeHtml(slug)}</a> <span>${escapeHtml(to)}</span></li>`
+            const href = escapeHtml(`https://${HOST}/${slug}`)
+            return `  <li><a href="${href}">${escapeHtml(slug)}</a> <span>${escapeHtml(to)}</span></li>`
         })
         .join('\n')
     return `<!doctype html>

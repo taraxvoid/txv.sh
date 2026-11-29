@@ -22,5 +22,5 @@ export function linkFor(
     slug: string,
     links: Readonly<Record<string, string>> = LINKS,
 ): string | undefined {
-    return Object.hasOwn(links, slug) ? links[slug] : undefined
+    return new Map(Object.entries(links)).get(slug)
 }

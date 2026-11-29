@@ -36,6 +36,7 @@ describe('linkError', () => {
         expect(linkError('cv', 'not a url', [])).toContain('invalid')
         expect(linkError('cv', 'https://txv.sh/cv', [])).toContain('back at')
         expect(linkError('cv', 'https://www.txv.sh/x', [])).toContain('back at')
+        expect(linkError('cv', 'https://txv.sh./x', [])).toContain('back at')
     })
 })
 

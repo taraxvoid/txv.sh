@@ -1,7 +1,8 @@
 # txv.sh
 
 Short links and attested install scripts for Tara X Void, on a Cloudflare
-Worker. Links live in `src/links.ts`; D1 only counts clicks.
+Worker. Links live in `src/links.ts`; the Worker uses D1 only to count
+clicks (the old D1 `links` table is still there, unused).
 
 ```sh
 curl txv.sh                                  # what's here
@@ -105,10 +106,11 @@ bun run test:push
 Deploys go from CI on `main` (voidflow's `tool-ci` validates first). They
 need `vars.CLOUDFLARE_ACCOUNT_ID` and a `CLOUDFLARE_API_TOKEN` secret in the
 `prod` environment that can deploy this Worker and manage the `txv.sh`
-custom domain. It needs no D1 grant: the database is created on the first
-deploy, and the Worker creates its `clicks` table through its binding
-(`src/clicks.ts`), so CI runs no migrations. Counts from the old D1 `links`
-table are copied over once.
+custom domain. The Worker creates its `clicks` table through its binding
+(`src/clicks.ts`), so CI runs no migrations and the token needs no D1 grant
+once the database exists. Only a first deploy to a fresh account needs D1
+Edit, for wrangler to create the database; remove it afterwards. Counts from
+the old D1 `links` table are copied over once.
 
 ## Public repo
 
