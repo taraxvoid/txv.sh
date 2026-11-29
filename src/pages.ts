@@ -38,6 +38,8 @@ export function indexText(): string {
 
 ${HOST}: short links and install scripts
 
+Links: ${HOST}/links
+
 Scripts (source: https://github.com/${REPO}/tree/main/sh):
 ${list}
 
@@ -51,6 +53,56 @@ Or by hand:
   sh <name>.sh
 
 Checksums: ${HOST}/<name>.sha256`)
+}
+
+function sortedLinks(links: Readonly<Record<string, string>>) {
+    return Object.entries(links).sort(([a], [b]) => a.localeCompare(b))
+}
+
+/** What `curl txv.sh/links` prints: every link, as `#` comments. */
+export function linksText(links: Readonly<Record<string, string>>): string {
+    const entries = sortedLinks(links)
+    if (!entries.length) return asComments(`${HOST}: no links yet`)
+    const width = Math.max(...entries.map(([slug]) => slug.length))
+    const list = entries
+        .map(([slug, to]) => `  ${slug.padEnd(width)}  ${to}`)
+        .join('\n')
+    return asComments(`${HOST} links (${HOST}/<slug>):\n${list}`)
+}
+
+/** `/links` for browsers. */
+export function linksHtml(links: Readonly<Record<string, string>>): string {
+    const items = sortedLinks(links)
+        .map(([slug, to]) => {
+            const short = escapeHtml(`https://${HOST}/${slug}`)
+            return `  <li><a href="${short}">${escapeHtml(slug)}</a> <span>${escapeHtml(to)}</span></li>`
+        })
+        .join('\n')
+    return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Links - ${HOST}</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0 auto; max-width: 40rem; padding: 1.5rem;
+    font: 1rem/1.5 system-ui, sans-serif; }
+  ul { list-style: none; padding: 0; }
+  li { padding: 0.25rem 0; overflow-wrap: anywhere; }
+  span { opacity: 0.7; font-size: 0.875rem; margin-left: 0.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>${HOST} links</h1>
+  <ul>
+${items}
+  </ul>
+</main>
+</body>
+</html>
+`
 }
 
 /**
