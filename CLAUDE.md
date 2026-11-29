@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-txv.sh: short links (D1) and attested install scripts (`sh/`) on one
-Cloudflare Worker. See README.md for routes, analytics and setup.
+txv.sh: short links (`src/links.ts`) and attested install scripts (`sh/`)
+on one Cloudflare Worker. D1 holds click counts only. See README.md for routes, analytics and setup.
 
 ## Stack
 
@@ -11,7 +11,7 @@ dependencies: keep it that way, since this domain serves install scripts.
 ```fish
 bun run test:push   # lint (biome + shellcheck) + check + test
 bun run dev
-bun run links ls    # see scripts/links.ts
+bun run links       # click counts (scripts/links.ts)
 ```
 
 Hooks come from voidflow's `lefthook/base.yml` (`mise install` for lefthook).
@@ -30,8 +30,13 @@ Never bypass them with `--no-verify`.
 - **Analytics is for links only.** Scripts are never counted. PostHog events
   stay anonymous (no IP, no user-agent, no person profile). If you add a
   property, add it to README's Analytics section too.
-- **The repo is public.** Link destinations stay in D1, never in the repo;
-  secrets go in Worker or GitHub secrets.
+- **Links are bundled.** Add or change one in `src/links.ts`;
+  test/links.test.ts checks every entry. Links are public by design.
+- **CI never touches D1.** The Worker creates its tables through its binding
+  (`src/clicks.ts`), idempotently, so the deploy token needs no D1 grant. A
+  schema change is a new step there; never edit a shipped one, and never add
+  `migrate-d1` or `wrangler d1 migrations` to CI.
+- **The repo is public.** Secrets go in Worker or GitHub secrets.
 - **Style.** Biome: 4 spaces, single quotes, no semicolons, 80 columns. Pure
   logic lives in `src/` with a test in `test/`.
 - Conventional commits.
