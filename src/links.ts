@@ -9,7 +9,6 @@
  */
 export const LINKS: Readonly<Record<string, string>> = {
     linkedin: 'https://linkedin.com/in/taraxvoid',
-    praise: 'https://pleasepraiseme.com/blaze',
     profile: 'https://taraxvoid.net',
     queer: 'https://queeromaha.net',
     resume: 'https://taraxvoid.net/resume',
