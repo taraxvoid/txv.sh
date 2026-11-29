@@ -5,6 +5,7 @@ The MIT license in LICENSE covers the code in this repository.
 My content is not covered by that license and is all rights reserved:
 
 - the ABOUT block in src/pages.ts (name, bio, profile links)
+- the links in src/links.ts
 - HOME_URL and UTM_HOSTS in wrangler.jsonc
 
 It identifies me. If you fork this repo, replace it with your own.

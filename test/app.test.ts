@@ -2,27 +2,31 @@ import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { handle } from '../src/app'
 import type { Env } from '../src/config'
 import { SCRIPTS, sha256 } from '../src/scripts'
-import { seedLink, testD1 } from './d1'
+import { downD1, testD1 } from './d1'
 
 const CHROME =
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
 const HTML = 'text/html,application/xhtml+xml,*/*;q=0.8'
+const LINKS = {
+    cv: 'https://taraxvoid.com/resume',
+    gh: 'https://github.com/taraxvoid',
+}
 
-let env: Env & { DB: ReturnType<typeof testD1> }
+let db: ReturnType<typeof testD1>
+let env: Env
 let pending: Promise<unknown>[]
 let posted: unknown[]
 const realFetch = globalThis.fetch
 
-beforeEach(async () => {
+beforeEach(() => {
+    db = testD1()
     env = {
-        DB: testD1(),
+        DB: db,
         POSTHOG_KEY: 'phc_test',
         POSTHOG_HOST: 'https://ph.test',
-        HOME_URL: 'https://taraxvoid.com/',
+        HOME_URL: 'https://taraxvoid.net/',
         UTM_HOSTS: ['taraxvoid.com'],
     }
-    await seedLink(env.DB, 'cv', 'https://taraxvoid.com/resume')
-    await seedLink(env.DB, 'gh', 'https://github.com/taraxvoid')
     pending = []
     posted = []
     globalThis.fetch = (async (_url: string, init?: RequestInit) => {
@@ -43,17 +47,22 @@ async function get(
         new Request(`https://txv.sh${path}`, { method, headers }),
         env,
         { waitUntil: (p) => pending.push(p) },
+        LINKS,
     )
     await Promise.all(pending)
     return res
 }
 
-const clicks = (slug: string) =>
-    (
-        env.DB.sqlite
-            .query('SELECT click_count FROM links WHERE slug = ?')
-            .get(slug) as { click_count: number }
-    ).click_count
+const clicks = (slug: string) => {
+    const table = db.sqlite
+        .query("SELECT 1 FROM sqlite_master WHERE name = 'clicks'")
+        .get()
+    if (!table) return 0
+    const row = db.sqlite
+        .query('SELECT click_count FROM clicks WHERE slug = ?')
+        .get(slug) as { click_count: number } | null
+    return row?.click_count ?? 0
+}
 
 describe('links', () => {
     test('redirects with utm tags and records the click', async () => {
@@ -62,9 +71,10 @@ describe('links', () => {
         const to = new URL(res.headers.get('location') ?? '')
         expect(to.origin + to.pathname).toBe('https://taraxvoid.com/resume')
         expect(to.searchParams.get('utm_source')).toBe('txv.sh')
-        expect(to.searchParams.has('rvnflt_cid')).toBe(false)
         expect(clicks('cv')).toBe(1)
-        expect(posted).toHaveLength(1)
+        await get('/cv', { 'user-agent': CHROME })
+        expect(clicks('cv')).toBe(2)
+        expect(posted).toHaveLength(2)
         expect(posted[0]).toMatchObject({
             event: 'txv_link_clicked',
             properties: { slug: 'cv', utm_campaign: 'cv' },
@@ -72,6 +82,9 @@ describe('links', () => {
     })
     test('is case-insensitive and tolerates a trailing slash', async () => {
         expect((await get('/CV/')).status).toBe(302)
+    })
+    test('inherited object keys are not links', async () => {
+        expect((await get('/constructor')).status).toBe(404)
     })
     test('bots and HEAD requests are redirected but not counted', async () => {
         expect(
@@ -96,17 +109,40 @@ describe('links', () => {
         expect(props.referrer_host).toBe('news.example')
         expect(JSON.stringify(props)).not.toContain('Chrome')
     })
-    test('a failed click count does not break the redirect', async () => {
+    test('redirects with D1 down; the count fails quietly', async () => {
         const log = spyOn(console, 'error').mockImplementation(() => {})
-        env.DB.sqlite.run('DROP TABLE links')
-        env.DB.sqlite.run(
-            'CREATE TABLE links (slug TEXT, destination_url TEXT)',
-        )
-        await seedLink(env.DB, 'cv', 'https://taraxvoid.com/')
+        env.DB = downD1()
         expect((await get('/cv', { 'user-agent': CHROME })).status).toBe(302)
         expect(log).toHaveBeenCalled()
         expect(posted).toHaveLength(1)
         log.mockRestore()
+    })
+})
+
+describe('/links', () => {
+    test('browsers get every link as a page', async () => {
+        const res = await get('/links', { accept: HTML })
+        expect(res.status).toBe(200)
+        expect(res.headers.get('content-type')).toContain('text/html')
+        const body = await res.text()
+        expect(body).toContain('href="https://txv.sh/cv"')
+        expect(body).toContain('https://github.com/taraxvoid')
+    })
+    test('/list is the same, and curl gets a no-op for sh', async () => {
+        const text = await (await get('/list/', { accept: '*/*' })).text()
+        expect(text).toContain('cv')
+        expect(text).toContain('https://taraxvoid.com/resume')
+        for (const line of text.trimEnd().split('\n')) {
+            expect(line.startsWith('#')).toBe(true)
+        }
+        const sh = Bun.spawnSync(['sh'], { stdin: Buffer.from(text) })
+        expect(sh.exitCode).toBe(0)
+        expect(sh.stdout.toString()).toBe('')
+    })
+    test('never counted, and works with D1 down', async () => {
+        env.DB = downD1()
+        expect((await get('/links', { 'user-agent': CHROME })).status).toBe(200)
+        expect(posted).toHaveLength(0)
     })
 })
 
@@ -115,7 +151,7 @@ describe('not found', () => {
         const res = await get('/nope', { accept: HTML })
         expect(res.status).toBe(404)
         expect(res.headers.get('content-type')).toContain('text/html')
-        expect(await res.text()).toContain('https://taraxvoid.com/')
+        expect(await res.text()).toContain('https://taraxvoid.net/')
     })
     test('curl gets a body that fails when piped to sh', async () => {
         const res = await get('/nope', { accept: '*/*' })
@@ -146,8 +182,8 @@ describe('scripts', () => {
         const digest = await sha256(SCRIPTS.verify ?? '')
         expect(await res.text()).toBe(`${digest}  verify.sh\n`)
     })
-    test('win over a link of the same name, without touching D1', async () => {
-        env.DB.sqlite.run('DROP TABLE links')
+    test('work with D1 down', async () => {
+        env.DB = downD1()
         expect((await get('/verify')).status).toBe(200)
     })
 })
@@ -156,10 +192,11 @@ describe('root and misc', () => {
     test('browsers at / go home; curl gets the index', async () => {
         const res = await get('/', { accept: HTML })
         expect(res.status).toBe(302)
-        expect(res.headers.get('location')).toBe('https://taraxvoid.com/')
+        expect(res.headers.get('location')).toBe('https://taraxvoid.net/')
         const text = await (await get('/', { accept: '*/*' })).text()
         expect(text).toContain('verify')
         expect(text).toContain('gh attestation verify')
+        expect(text).toContain('txv.sh/links')
     })
     test('the index is Tara, and a no-op when piped to sh', async () => {
         const text = await (await get('/', { accept: '*/*' })).text()

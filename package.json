@@ -14,8 +14,6 @@
         "format": "biome check --write .",
         "test": "bun test",
         "test:unit": "bun test",
-        "db:migrate:local": "wrangler d1 migrations apply txv-sh --local",
-        "db:migrate:prod": "wrangler d1 migrations apply txv-sh --remote",
         "links": "bun scripts/links.ts",
         "prepare": "lefthook install || echo 'lefthook not installed (run mise install); git hooks skipped'",
         "test:push": "bun run lint && bun run check && bun test",

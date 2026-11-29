@@ -1,18 +1,30 @@
 import { isBotUserAgent } from './bot'
+import { countClick } from './clicks'
 import type { Env } from './config'
-import { destinationFor, slugFromPath, UTM_KEYS } from './links'
-import { indexText, notFoundHtml, notFoundText } from './pages'
+import { LINKS, linkFor } from './links'
+import {
+    indexText,
+    linksHtml,
+    linksText,
+    notFoundHtml,
+    notFoundText,
+} from './pages'
 import { capture } from './posthog'
+import { destinationFor, ROUTES, slugFromPath, UTM_KEYS } from './redirect'
 import { SCRIPTS, scriptRoute, sha256 } from './scripts'
 
 type Ctx = Pick<ExecutionContext, 'waitUntil'>
+type Links = Readonly<Record<string, string>>
 
 const TEXT = { 'content-type': 'text/plain; charset=utf-8' }
+const HTML = { 'content-type': 'text/html; charset=utf-8' }
 
+/** `links` is the bundled set; tests pass their own. */
 export async function handle(
     req: Request,
     env: Env,
     ctx: Ctx,
+    links: Links = LINKS,
 ): Promise<Response> {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
         return new Response('method not allowed\n', {
@@ -30,8 +42,16 @@ export async function handle(
     }
     if (url.pathname === '/_health') return health(env)
 
-    // Scripts come from the bundle, not D1, so they keep working if D1 is
-    // down, and they're never counted: analytics is for links to pages.
+    // Links and scripts both come from the bundle, so redirects and scripts
+    // keep working if D1 is down: D1 only holds click counts.
+    const slug = slugFromPath(url.pathname)
+    if (slug && (ROUTES as readonly string[]).includes(slug)) {
+        return browser
+            ? new Response(linksHtml(links), { headers: HTML })
+            : new Response(linksText(links), { headers: TEXT })
+    }
+
+    // Scripts are never counted: analytics is for links to pages.
     const script = scriptRoute(url.pathname)
     if (script) {
         const text = SCRIPTS[script.name] ?? ''
@@ -47,19 +67,12 @@ export async function handle(
         })
     }
 
-    const slug = slugFromPath(url.pathname)
-    const row = slug
-        ? await env.DB.prepare(
-              'SELECT destination_url FROM links WHERE slug = ?',
-          )
-              .bind(slug)
-              .first<{ destination_url: string }>()
-        : null
-    if (!slug || !row) {
+    const stored = slug ? linkFor(slug, links) : undefined
+    if (!slug || !stored) {
         return browser
             ? new Response(notFoundHtml(env.HOME_URL), {
                   status: 404,
-                  headers: { 'content-type': 'text/html; charset=utf-8' },
+                  headers: HTML,
               })
             : new Response(notFoundText(url.pathname), {
                   status: 404,
@@ -68,7 +81,7 @@ export async function handle(
     }
 
     const destination = destinationFor(
-        row.destination_url,
+        stored,
         slug,
         url.searchParams,
         env.UTM_HOSTS,
@@ -95,7 +108,9 @@ async function recordClick(
         }),
     )
     await Promise.all([
-        countClick(env, slug),
+        countClick(env.DB, slug).catch((err) => {
+            console.error('click count failed:', err)
+        }),
         capture(env.POSTHOG_KEY, env.POSTHOG_HOST, 'txv_link_clicked', {
             slug,
             destination: destination.origin + destination.pathname,
@@ -104,18 +119,6 @@ async function recordClick(
             ...utm,
         }),
     ])
-}
-
-async function countClick(env: Env, slug: string): Promise<void> {
-    try {
-        await env.DB.prepare(
-            "UPDATE links SET click_count = click_count + 1, last_clicked_at = datetime('now') WHERE slug = ?",
-        )
-            .bind(slug)
-            .run()
-    } catch (err) {
-        console.error('click count failed:', err)
-    }
 }
 
 function referrerHost(referer: string | null): string | undefined {
