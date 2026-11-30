@@ -39,6 +39,21 @@ main() {
         echo "txv.sh: verifying needs gh (https://cli.github.com) or mise (https://mise.jdx.dev)" >&2
         exit 1
     fi
+    # gh before 2.102.0 matches --signer-workflow by prefix and --source-ref
+    # without case, so it can accept attestations this check should reject.
+    # Only a version that parses and passes gets through: a failed test falls
+    # into the refusal.
+    ver=$(gh_ --version | sed -n '1s/^gh version \([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p')
+    major=${ver%%.*}
+    minor=${ver#*.}
+    minor=${minor%%.*}
+    if [ -n "$ver" ] && { [ "$major" -gt 2 ] ||
+        { [ "$major" -eq 2 ] && [ "$minor" -ge 102 ]; }; }; then
+        :
+    else
+        echo "txv.sh: needs gh 2.102.0+ (found ${ver:-unknown}): https://cli.github.com" >&2
+        exit 1
+    fi
 
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT

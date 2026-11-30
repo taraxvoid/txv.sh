@@ -5,7 +5,7 @@ import { SCRIPTS, summary } from './scripts'
  * Shown above the script usage. Plain ASCII, one screen. Personal text, not
  * covered by the MIT license (see README); forks should replace it.
  */
-const ABOUT = `Tara X Void
+const ABOUT = `Tara \\X/ Void
 Platform, DevEx and security engineer. Omaha, NE.
 CI/CD, supply-chain security and coding-agent guardrails. Founder of
 RavenFlight Industries.
@@ -36,21 +36,27 @@ export function indexText(): string {
         .join('\n')
     return asComments(`${ABOUT}
 
-${HOST}: short links and install scripts
-
 Links: ${HOST}/links
 
-Scripts (source: https://github.com/${REPO}/tree/main/sh):
+Setup voidflow for your project (checking attestation):
+
+  Requires gh 2.102.0+ and bun, or mise to fetch whichever is missing:
+  - gh: https://cli.github.com (signed in with gh auth login)
+  - bun: https://bun.sh
+  - mise: https://mise.jdx.dev
+
+  curl -fsSL ${HOST}/verify | sh -s -- voidflow init --kind tool
+
+Check attestation manually:
+  curl -fsSL ${HOST}/voidflow -o voidflow.sh
+  gh attestation verify voidflow.sh --repo ${REPO} \\
+    --source-ref refs/heads/main \\
+    --signer-workflow ${REPO}/.github/workflows/ci.yml \\
+    --deny-self-hosted-runners
+  sh voidflow.sh init --kind tool
+
+All scripts (source: https://github.com/${REPO}/tree/main/sh):
 ${list}
-
-Each one is attested by the GitHub Actions run that deployed it. Run one
-after checking that attestation (needs gh, or mise to fetch it):
-  curl -fsSL ${HOST}/verify | sh -s -- <name> [args...]
-
-Or by hand:
-  curl -fsSL ${HOST}/<name> -o <name>.sh
-  gh attestation verify <name>.sh --repo ${REPO}
-  sh <name>.sh
 
 Checksums: ${HOST}/<name>.sha256`)
 }

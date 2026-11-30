@@ -41,12 +41,18 @@ and verifies. To check a script yourself:
 curl -fsSL txv.sh/<name> -o <name>.sh
 gh attestation verify <name>.sh --repo taraxvoid/txv.sh \
   --source-ref refs/heads/main \
-  --signer-workflow taraxvoid/txv.sh/.github/workflows/ci.yml
+  --signer-workflow taraxvoid/txv.sh/.github/workflows/ci.yml \
+  --deny-self-hosted-runners
 ```
+
+Use `gh` 2.102.0 or newer: older releases match `--signer-workflow` by prefix
+and `--source-ref` without case, so they can accept an attestation this
+should reject.
 
 `txv.sh/verify` does that for you, then runs the script. It uses `gh` if you
 have it, and otherwise `mise x gh`, so [mise](https://mise.jdx.dev) alone is
-enough. `gh` needs to be signed in. `verify` can't check itself, so read it
+enough. `gh` needs to be signed in, and `verify` refuses anything older than
+2.102.0. `verify` can't check itself, so read it
 first (it's short), or verify it by hand once.
 
 `txv.sh/voidflow` runs [voidflow](https://github.com/taraxvoid/voidflow)'s
