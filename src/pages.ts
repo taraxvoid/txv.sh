@@ -40,11 +40,12 @@ Links: ${HOST}/links
 
 Setup voidflow for your project (checking attestation):
 
-  Requires one of:
-  - gh 2.102.0+, signed in with gh auth login: https://cli.github.com
-  - mise, which fetches gh for you: https://mise.jdx.dev
+  Requires gh 2.102.0+ and bun, or mise to fetch whichever is missing:
+  - gh: https://cli.github.com (signed in with gh auth login)
+  - bun: https://bun.sh
+  - mise: https://mise.jdx.dev
 
-  curl -fsSL ${HOST}/verify | sh -s -- voidflow
+  curl -fsSL ${HOST}/verify | sh -s -- voidflow init --kind tool
 
 Check attestation manually:
   curl -fsSL ${HOST}/voidflow -o voidflow.sh
@@ -52,7 +53,7 @@ Check attestation manually:
     --source-ref refs/heads/main \\
     --signer-workflow ${REPO}/.github/workflows/ci.yml \\
     --deny-self-hosted-runners
-  sh voidflow.sh
+  sh voidflow.sh init --kind tool
 
 All scripts (source: https://github.com/${REPO}/tree/main/sh):
 ${list}
