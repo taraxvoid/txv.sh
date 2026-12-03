@@ -18,7 +18,7 @@ permissions:
 
 jobs:
     validate:
-        uses: taraxvoid/voidflow/.github/workflows/tool-ci.yml@9b70dfe1f5df02a338e6d7a69a47ff0182fc3173 # v1.8.0
+        uses: taraxvoid/voidflow/.github/workflows/tool-ci.yml@88fb02de5a393cb529d93a92c61282e81c4b29f8 # v1.11.0
         permissions:
             contents: read
             pull-requests: read
@@ -54,7 +54,7 @@ jobs:
               with:
                   subject-path: sh/*.sh
 
-            - uses: taraxvoid/voidflow/actions/cloudflare-deploy@9b70dfe1f5df02a338e6d7a69a47ff0182fc3173 # v1.8.0
+            - uses: taraxvoid/voidflow/actions/cloudflare-deploy@88fb02de5a393cb529d93a92c61282e81c4b29f8 # v1.11.0
               with:
                   env: prod
                   cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
