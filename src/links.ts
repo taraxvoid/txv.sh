@@ -10,6 +10,7 @@
 export const LINKS: Readonly<Record<string, string>> = {
     linkedin: 'https://linkedin.com/in/taraxvoid',
     profile: 'https://taraxvoid.net',
+    github: 'https://github.com/taraxvoid',
     queer: 'https://queeromaha.net',
     resume: 'https://taraxvoid.net/resume',
     soundry: 'https://soundryomaha.org',
