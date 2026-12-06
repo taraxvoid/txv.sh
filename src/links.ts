@@ -22,6 +22,7 @@ export const LINKS: Readonly<Record<string, string>> = {
     blog: 'https://taraxvoid.com/blog',
     trans: 'https://transbot.net',
     pronouns: 'https://transbot.net/tara',
+    github: 'https://github.com/taraxvoid',
 }
 
 /** The destination for a slug, or undefined (never an inherited key). */
