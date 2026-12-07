@@ -16,6 +16,8 @@ export const LINKS: Readonly<Record<string, string>> = {
     soundry: 'https://soundryomaha.org',
     synth: 'https://synthomaha.net',
     blog: 'https://taraxvoid.com/blog',
+    coffee: 'https://roastomaha.com',
+    cafe: 'https://roastomaha.com',
 }
 
 /** The destination for a slug, or undefined (never an inherited key). */
