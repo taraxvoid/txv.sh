@@ -9,15 +9,22 @@
  */
 export const LINKS: Readonly<Record<string, string>> = {
     linkedin: 'https://linkedin.com/in/taraxvoid',
+    lnkd: 'https://linkedin.com/in/taraxvoid',
     profile: 'https://taraxvoid.net',
-    github: 'https://github.com/taraxvoid',
-    queer: 'https://queeromaha.net',
+    me: 'https://taraxvoid.net',
     resume: 'https://taraxvoid.net/resume',
+    queer: 'https://queeromaha.net',
+    queeromaha: 'https://queeromaha.net',
     soundry: 'https://soundryomaha.org',
+    omahasoundry: 'https://soundryomaha.org',
     synth: 'https://synthomaha.net',
+    synthomaha: 'https://synthomaha.net',
     blog: 'https://taraxvoid.com/blog',
     coffee: 'https://roastomaha.com',
     cafe: 'https://roastomaha.com',
+    trans: 'https://transbot.net',
+    pronouns: 'https://transbot.net/tara',
+    github: 'https://github.com/taraxvoid',
 }
 
 /** The destination for a slug, or undefined (never an inherited key). */
