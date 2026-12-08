@@ -21,6 +21,8 @@ export const LINKS: Readonly<Record<string, string>> = {
     synth: 'https://synthomaha.net',
     synthomaha: 'https://synthomaha.net',
     blog: 'https://taraxvoid.com/blog',
+    coffee: 'https://roastomaha.com',
+    cafe: 'https://roastomaha.com',
     trans: 'https://transbot.net',
     pronouns: 'https://transbot.net/tara',
     github: 'https://github.com/taraxvoid',
