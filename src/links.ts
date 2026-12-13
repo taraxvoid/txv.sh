@@ -28,7 +28,6 @@ export const LINKS: Readonly<Record<string, string>> = {
     github: 'https://github.com/taraxvoid',
     discord: 'https://discord.gg/rk9qCmNmKs',
     cal: 'https://calendar.app.google/99QeNh8pWmEX9qt97',
-
 }
 
 /** The destination for a slug, or undefined (never an inherited key). */
