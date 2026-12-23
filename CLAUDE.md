@@ -12,6 +12,7 @@ dependencies: keep it that way, since this domain serves install scripts.
 bun run test:push   # lint (biome + shellcheck) + check + test
 bun run dev
 bun run links       # click counts (scripts/links.ts)
+bun run bench       # benchmarks (vitest on Node, run by CodSpeed in CI)
 ```
 
 Hooks come from voidflow's `lefthook/base.yml` (`mise install` for lefthook).

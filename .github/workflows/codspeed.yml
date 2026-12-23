@@ -1,0 +1,42 @@
+name: CodSpeed
+
+# Runs bench/*.bench.ts under CodSpeed's CPU simulation and reports any
+# performance change on the PR. Benchmarks run on Node (vitest), since
+# CodSpeed instruments Node rather than Bun; bun only installs dependencies.
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+        types: [opened, synchronize, reopened, ready_for_review]
+    # Lets CodSpeed backfill results for earlier commits.
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    benchmarks:
+        name: Benchmarks
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read
+            id-token: write # OIDC authentication with CodSpeed
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+
+            - run: bun install --frozen-lockfile
+
+            - uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
+              with:
+                  mode: simulation
+                  run: bun run bench

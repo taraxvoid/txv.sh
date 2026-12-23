@@ -1,5 +1,7 @@
 # txv.sh
 
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/taraxvoid/txv.sh?utm_source=badge)
+
 Short links and attested install scripts for Tara X Void, on a Cloudflare
 Worker. Links live in `src/links.ts`; the Worker uses D1 only to count
 clicks (the old D1 `links` table is still there, unused).
@@ -117,6 +119,21 @@ custom domain. The Worker creates its `clicks` table through its binding
 once the database exists. Only a first deploy to a fresh account needs D1
 Edit, for wrangler to create the database; remove it afterwards. Counts from
 the old D1 `links` table are copied over once.
+
+## Benchmarks
+
+`bench/app.bench.ts` times the Worker's request handler (redirects, scripts,
+the index, `/links` and 404s) and the routing helpers, with D1 stubbed and
+PostHog off, so it measures only the Worker's own work.
+
+```sh
+bun run bench   # vitest bench, on Node
+```
+
+They run under vitest on Node rather than `bun test`, because
+[CodSpeed](https://codspeed.io) instruments Node. On each PR and push to
+`main`, `.github/workflows/codspeed.yml` runs them in CodSpeed's CPU
+simulation and reports any change on the PR.
 
 ## Public repo
 

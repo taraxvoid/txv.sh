@@ -14,6 +14,7 @@
         "format": "biome check --write .",
         "test": "bun test",
         "test:unit": "bun test",
+        "bench": "vitest bench --run",
         "links": "bun scripts/links.ts",
         "prepare": "lefthook install || echo 'lefthook not installed (run mise install); git hooks skipped'",
         "test:push": "bun run lint && bun run check && bun test",
@@ -22,9 +23,11 @@
     "devDependencies": {
         "@biomejs/biome": "^2.6.4",
         "@cloudflare/workers-types": "^5.20261006.1",
+        "@codspeed/vitest-plugin": "^6.1.1",
         "@taraxvoid/voidflow": "^1.5.0",
         "@types/bun": "^1.4.2",
         "typescript": "^7.0.0",
+        "vitest": "^5.1.2",
         "wrangler": "^4.147.0"
     }
 }
