@@ -1,5 +1,4 @@
 // Benchmarks only (`bun run bench`); tests run under `bun test`.
-import { readFile } from 'node:fs/promises'
 import codspeed from '@codspeed/vitest-plugin'
 import { defineConfig, type Plugin } from 'vitest/config'
 
@@ -10,10 +9,9 @@ import { defineConfig, type Plugin } from 'vitest/config'
 function shAsText(): Plugin {
     return {
         name: 'sh-as-text',
-        async load(id) {
+        transform(code, id) {
             if (!id.endsWith('.sh')) return null
-            const text = await readFile(id, 'utf8')
-            return `export default ${JSON.stringify(text)}`
+            return `export default ${JSON.stringify(code)}`
         },
     }
 }
