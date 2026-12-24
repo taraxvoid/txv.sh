@@ -1,5 +1,5 @@
 import { HOST, REPO } from './config'
-import { ICON_HREF, LOGO } from './logo'
+import { ICON_HREF, LOGO_HTML } from './logo'
 import { SCRIPTS, summary } from './scripts'
 
 /**
@@ -106,7 +106,7 @@ export function linksHtml(links: Readonly<Record<string, string>>): string {
 </head>
 <body>
 <main>
-  ${LOGO}
+  ${LOGO_HTML}
   <h1>Links</h1>
   <ul>
 ${items}
@@ -148,7 +148,7 @@ export function notFoundHtml(homeUrl: string): string {
 </head>
 <body>
 <main>
-  ${LOGO}
+  ${LOGO_HTML}
   <h1>No link here</h1>
   <p>This short link doesn't point anywhere. It may have been mistyped or retired.</p>
   <p>Taking you to <a href="${home}">${escapeHtml(new URL(homeUrl).host)}</a> in 5 seconds.</p>
