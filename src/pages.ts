@@ -1,4 +1,5 @@
 import { HOST, REPO } from './config'
+import { ICON_HREF, LOGO_HTML } from './logo'
 import { SCRIPTS, summary } from './scripts'
 
 /**
@@ -91,10 +92,13 @@ export function linksHtml(links: Readonly<Record<string, string>>): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Links - ${HOST}</title>
+<link rel="icon" href="${ICON_HREF}">
 <style>
   :root { color-scheme: light dark; }
   body { margin: 0 auto; max-width: 40rem; padding: 1.5rem;
     font: 1rem/1.5 system-ui, sans-serif; }
+  .logo { display: block; block-size: 2.5rem; max-inline-size: 100%;
+    color: light-dark(#6d28d9, #d4c8ff); }
   ul { list-style: none; padding: 0; }
   li { padding: 0.25rem 0; overflow-wrap: anywhere; }
   span { opacity: 0.7; font-size: 0.875rem; margin-left: 0.5rem; }
@@ -102,7 +106,8 @@ export function linksHtml(links: Readonly<Record<string, string>>): string {
 </head>
 <body>
 <main>
-  <h1>${HOST} links</h1>
+  ${LOGO_HTML}
+  <h1>Links</h1>
   <ul>
 ${items}
   </ul>
@@ -130,15 +135,20 @@ export function notFoundHtml(homeUrl: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="5;url=${home}">
 <title>Link not found - ${HOST}</title>
+<link rel="icon" href="${ICON_HREF}">
 <style>
   :root { color-scheme: light dark; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center;
     font: 1rem/1.5 system-ui, sans-serif; padding: 1.5rem; text-align: center; }
   main { max-width: 28rem; }
+  .logo { display: block; block-size: 2.5rem; margin-inline: auto;
+    max-inline-size: 100%;
+    color: light-dark(#6d28d9, #d4c8ff); }
 </style>
 </head>
 <body>
 <main>
+  ${LOGO_HTML}
   <h1>No link here</h1>
   <p>This short link doesn't point anywhere. It may have been mistyped or retired.</p>
   <p>Taking you to <a href="${home}">${escapeHtml(new URL(homeUrl).host)}</a> in 5 seconds.</p>

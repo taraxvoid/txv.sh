@@ -146,6 +146,21 @@ describe('/links', () => {
     })
 })
 
+describe('logo', () => {
+    test.each(['/links', '/nope'])('%s has the logo and icon', async (path) => {
+        const body = await (await get(path, { accept: HTML })).text()
+        expect(body).toContain('role="img" aria-label="txv.sh"')
+        expect(body).toContain('<link rel="icon" href="data:image/svg+xml,')
+    })
+    test.each(['/', '/links', '/nope', '/verify'])(
+        'curl %s never gets markup',
+        async (path) => {
+            const body = await (await get(path, { accept: '*/*' })).text()
+            expect(body).not.toContain('<svg')
+        },
+    )
+})
+
 describe('not found', () => {
     test('browsers get an HTML page', async () => {
         const res = await get('/nope', { accept: HTML })
