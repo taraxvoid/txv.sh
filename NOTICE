@@ -6,6 +6,7 @@ My content is not covered by that license and is all rights reserved:
 
 - the ABOUT block in src/pages.ts (name, bio, profile links)
 - the links in src/links.ts
+- the logo and icon in src/logo.ts
 - HOME_URL and UTM_HOSTS in wrangler.jsonc
 
 It identifies me. If you fork this repo, replace it with your own.
